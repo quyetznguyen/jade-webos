@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu xmlns="http://openbox.org/3.4/menu"><menu id="root-menu" label="Jade WebOS">
+<item label="Web"><action name="Execute"><command>firefox-esr</command></action></item>
+<item label="Files"><action name="Execute"><command>pcmanfm</command></action></item>
+<item label="Printers"><action name="Execute"><command>system-config-printer</command></action></item>
+<item label="Sound"><action name="Execute"><command>pavucontrol</command></action></item>
+<item label="Terminal"><action name="Execute"><command>xterm</command></action></item>
+<item label="Log out"><action name="Exit"/></item></menu></openbox_menu>

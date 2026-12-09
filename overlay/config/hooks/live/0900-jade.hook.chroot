@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+sed -i -E '/^[[:space:]]*(Port|Listen)[[:space:]]/d' /etc/cups/cupsd.conf
+printf '\nListen localhost:631\nListen /run/cups/cups.sock\n' >> /etc/cups/cupsd.conf
+cupsd -t
+systemctl enable cups.socket NetworkManager.service lightdm.service
+systemctl enable zramswap.service
