@@ -1,0 +1,49 @@
+name: Publish Jade WebOS ISO
+on:
+  workflow_run:
+    workflows: ["Build Jade WebOS ISO"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Build Jade WebOS ISO run ID
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+    steps:
+      - name: Validate source build
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" > run.json
+          jq -e --arg repo "$GH_REPO" '.conclusion == "success" and .path == ".github/workflows/build.yml" and .head_branch == "main" and .head_repository.full_name == $repo' run.json
+          echo "BUILD_SHA=$(jq -r .head_sha run.json)" >> "$GITHUB_ENV"
+      - name: Download ISO artifact
+        run: gh run download "$RUN_ID" --name Jade-WebOS-alpha --dir artifact
+      - name: Publish ISO and checksum
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find artifact -type f -iname '*.iso' -print0)
+          [[ ${#files[@]} -eq 1 ]] || { echo "Expected exactly one ISO"; exit 1; }
+          mkdir release
+          cp -- "${files[0]}" release/Jade-WebOS-alpha.iso
+          cd release
+          [[ $(stat -c %s Jade-WebOS-alpha.iso) -lt 2147483648 ]] || { echo "ISO exceeds GitHub release asset size limit"; exit 1; }
+          sha256sum Jade-WebOS-alpha.iso > SHA256SUMS.txt
+          tag="alpha-build-$RUN_ID"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite."
+            exit 0
+          fi
+          gh release create "$tag" Jade-WebOS-alpha.iso SHA256SUMS.txt --target "$BUILD_SHA" --title "Jade WebOS Alpha - Build $RUN_ID" --notes "Experimental ISO from build $RUN_ID. Verify SHA256SUMS.txt before use." --prerelease
