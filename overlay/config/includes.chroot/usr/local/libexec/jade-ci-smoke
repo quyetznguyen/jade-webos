@@ -57,16 +57,7 @@ test -x /usr/bin/gtk-launch
 test -f /run/live/medium/live/filesystem.squashfs
 stage=maintenance
 for tool in mkfs.ntfs ntfsfix mkfs.exfat jade-maintenance; do command -v "$tool"; done
-printf '%s\n' 'rQ7!vN8#kP2@zX6' | cracklib-check | grep -q ': OK
-as_jade firefox-esr --version
-as_jade mkdir -p /home/jade/.ci-firefox
-as_jade timeout 60 firefox-esr --headless --no-remote --profile /home/jade/.ci-firefox --screenshot /home/jade/ci-browser.png about:blank
-test -s /home/jade/ci-browser.png
-stage=updates
-apt-cache policy firefox-esr
-test -x /usr/sbin/synaptic
-echo JADE_SMOKE_PASS
-
+printf '%s\n' 'rQ7!vN8#kP2@zX6' | cracklib-check | grep -q ': OK$'
 grep -q 'show_wm_menu=1' /home/jade/.config/pcmanfm/default/desktop-items-0.conf
 stage=desktop-shortcut
 # Wait for desktop and send the real key combination; repeat if early X focus is not ready.
