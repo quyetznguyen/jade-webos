@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Volume and audio devices
+Exec=pavucontrol
+Icon=multimedia-volume-control
+Terminal=false
+Categories=System;

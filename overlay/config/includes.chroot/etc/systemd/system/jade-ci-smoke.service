@@ -1,0 +1,11 @@
+[Unit]
+Description=Jade WebOS isolated CI smoke test
+ConditionKernelCommandLine=boot=live
+ConditionPathExists=/sys/class/dmi/id/product_serial
+After=lightdm.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/jade-ci-smoke
+TimeoutStartSec=240
+[Install]
+WantedBy=graphical.target

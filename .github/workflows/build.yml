@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['build.sh', 'overlay/**', '.github/workflows/build.yml']
+    paths: ['build.sh', 'overlay/**', 'tests/**', '.github/workflows/build.yml']
 permissions:
   contents: read
 concurrency:
@@ -12,23 +12,49 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Static checks
+        run: |
+          bash -n build.sh tests/boot-smoke.sh
+          bash -n overlay/config/includes.chroot/usr/local/libexec/jade-ci-smoke
+          sh -n overlay/config/hooks/live/0900-jade.hook.chroot
+          for f in overlay/config/includes.chroot/usr/local/bin/*; do sh -n "$f"; done
+          python3 -c 'import xml.etree.ElementTree as E; E.parse("overlay/config/includes.chroot/etc/skel/.config/openbox/menu.xml")'
       - name: Build in Debian 13 container
         run: |
           docker run --rm --privileged -v "$PWD:/src" -w /src debian:13 bash -c 'apt-get update && apt-get install -y live-build debootstrap xorriso squashfs-tools isolinux syslinux-common grub-pc-bin grub-efi-amd64-bin ca-certificates && bash build.sh'
-      - name: Upload ISO
+      - name: Check ISO and checksum
+        run: |
+          cd output
+          sha256sum -c SHA256SUMS.txt
+          test "$(stat -c %s Jade-WebOS-v0.2-alpha-amd64.iso)" -lt 2147483648
+      - name: Install VM test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 ovmf socat xorriso
+          if [ -e /dev/kvm ]; then sudo chmod a+rw /dev/kvm; fi
+      - name: BIOS smoke test
+        run: bash tests/boot-smoke.sh output/Jade-WebOS-v0.2-alpha-amd64.iso bios
+      - name: UEFI smoke test
+        run: bash tests/boot-smoke.sh output/Jade-WebOS-v0.2-alpha-amd64.iso uefi
+      - name: Upload tested ISO
         uses: actions/upload-artifact@v4
         with:
-          name: Jade-WebOS-alpha
-          path: output/
+          name: Jade-WebOS-alpha-0.2
+          path: |
+            output/Jade-WebOS-v0.2-alpha-amd64.iso
+            output/SHA256SUMS.txt
           if-no-files-found: error
+          compression-level: 0
           retention-days: 7
-      - name: Upload failure log
-        if: failure()
+      - name: Upload diagnostic logs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-log
-          path: output/build.log
+          name: alpha-0.2-test-logs
+          path: |
+            output/build.log
+            test-logs/*.log
           if-no-files-found: ignore

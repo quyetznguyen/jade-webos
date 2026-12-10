@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+if ! grep -qw boot=live /proc/cmdline || ! command -v calamares >/dev/null; then
+    exec xmessage -center "Installer is available only from the Live USB."
+fi
+xmessage -center -buttons 'Cancel:1,Open installer:0' -default Cancel 'Installation can erase disks. Back up data first. Select the target disk carefully. Nothing is installed until you confirm in Calamares.' || exit 0
+# Use the Debian-supplied launcher, which handles graphical privilege elevation.
+exec gtk-launch calamares-install-debian

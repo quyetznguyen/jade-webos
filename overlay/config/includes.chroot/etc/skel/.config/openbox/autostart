@@ -1,2 +1,12 @@
+# Run in the graphical user session, not as root.
+xdg-user-dirs-update
+mkdir -p "$HOME/Desktop"
+cp -n /usr/share/applications/jade-web.desktop "$HOME/Desktop/" || true
+if grep -qw boot=live /proc/cmdline && command -v calamares >/dev/null; then
+    cp -n /usr/share/applications/jade-install.desktop "$HOME/Desktop/" || true
+fi
+systemctl --user start pipewire.socket pipewire-pulse.socket wireplumber.service
+pcmanfm --desktop --profile=default &
 tint2 &
 nm-applet &
+lxpolkit &

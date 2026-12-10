@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Jade WebOS
+Exec=jade-install
+Icon=system-software-install
+Terminal=false
+Categories=System;
+NoDisplay=true

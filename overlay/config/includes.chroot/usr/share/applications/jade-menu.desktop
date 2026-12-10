@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Start menu
+Exec=jgmenu_run
+Icon=start-here
+Terminal=false
+Categories=System;

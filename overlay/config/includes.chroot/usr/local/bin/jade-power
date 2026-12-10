@@ -1,0 +1,7 @@
+#!/bin/sh
+choice=0
+xmessage -center -buttons 'Cancel:0,Restart:10,Shutdown:11' -default Cancel 'Close your work before restarting or shutting down.' || choice=$?
+case "$choice" in
+    10) systemctl reboot ;;
+    11) systemctl poweroff ;;
+esac

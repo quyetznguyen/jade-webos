@@ -1,2 +1,2 @@
 # Rules
-Use official Debian packages. Never disable browser sandbox. No automatic disk writes, hooks or local scheduled tasks. Live-only alpha until verified. Do not modify other repositories.
+Use official Debian packages. Never disable browser sandbox or TLS verification. No automatic disk writes, custom scheduled tasks or Git hooks. Live mode must not install automatically. Installation only after explicit user selection and confirmation. Never use fixed credentials on installed systems. Do not modify other repositories. Release only after CI boot checks; installation and physical hardware acceptance must be reported separately.

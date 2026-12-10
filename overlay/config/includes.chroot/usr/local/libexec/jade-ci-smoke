@@ -1,0 +1,32 @@
+#!/bin/bash
+set -euo pipefail
+# Runs only on a deliberately marked disposable CI VM, never on ordinary PCs.
+[[ $(cat /sys/class/dmi/id/product_serial) == jade-ci-smoke ]] || exit 0
+exec >/dev/ttyS0 2>&1
+trap 'echo JADE_SMOKE_FAIL' ERR
+echo JADE_SMOKE_START
+for i in $(seq 1 120); do
+  if id jade >/dev/null 2>&1 && pgrep -u jade -x openbox >/dev/null; then break; fi
+  sleep 1
+done
+id jade
+pgrep -u jade -x openbox
+uid=$(id -u jade)
+as_jade() { runuser -u jade -- env HOME=/home/jade XDG_RUNTIME_DIR="/run/user/$uid" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" DISPLAY=:0 XAUTHORITY=/home/jade/.Xauthority "$@"; }
+for i in $(seq 1 30); do
+  if as_jade pactl list short sinks 2>/dev/null | grep -q alsa_output; then break; fi
+  sleep 1
+done
+as_jade systemctl --user is-active pipewire pipewire-pulse wireplumber
+as_jade pactl list short sinks | grep alsa_output
+as_jade wpctl status
+as_jade xdotool getdisplaygeometry
+pgrep -u jade -x tint2
+curl --fail --silent http://localhost:631/ >/dev/null
+test -f /etc/calamares/settings.conf
+test -f /usr/share/applications/calamares-install-debian.desktop
+test -f /run/live/medium/live/filesystem.squashfs
+as_jade firefox-esr --version
+as_jade timeout 60 firefox-esr --headless --no-remote --profile /home/jade/.ci-firefox --screenshot /home/jade/ci-browser.png about:blank
+test -s /home/jade/ci-browser.png
+echo JADE_SMOKE_PASS

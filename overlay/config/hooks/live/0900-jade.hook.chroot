@@ -3,5 +3,13 @@ set -eu
 sed -i -E '/^[[:space:]]*(Port|Listen)[[:space:]]/d' /etc/cups/cupsd.conf
 printf '\nListen localhost:631\nListen /run/cups/cups.sock\n' >> /etc/cups/cupsd.conf
 cupsd -t
-systemctl enable cups.socket NetworkManager.service lightdm.service
-systemctl enable zramswap.service
+systemctl enable cups.socket NetworkManager.service lightdm.service zramswap.service
+systemctl --global enable pipewire.socket pipewire-pulse.socket pipewire.service wireplumber.service
+systemctl enable jade-ci-smoke.service
+test -x /usr/sbin/user-setup-apply
+test -f /etc/calamares/settings.conf
+test -x /usr/bin/firefox-esr
+test -x /usr/bin/pavucontrol
+test -f /usr/share/xsessions/openbox.desktop
+# Debian's live-config creates the temporary live account at boot.
+# Never create that account in the squashfs copied to installed disks.

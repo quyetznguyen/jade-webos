@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Printers
+Exec=system-config-printer
+Icon=printer
+Terminal=false
+Categories=System;
