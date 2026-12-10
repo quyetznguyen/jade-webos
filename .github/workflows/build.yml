@@ -17,7 +17,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Static checks
         run: |
-          bash -n build.sh tests/boot-smoke.sh
+          bash -n build.sh
+          bash -n tests/boot-smoke.sh
           bash -n overlay/config/includes.chroot/usr/local/libexec/jade-ci-smoke
           sh -n overlay/config/hooks/live/0900-jade.hook.chroot
           for f in overlay/config/includes.chroot/usr/local/bin/*; do sh -n "$f"; done
@@ -36,8 +37,10 @@ jobs:
           sudo apt-get install -y qemu-system-x86 ovmf socat xorriso
           if [ -e /dev/kvm ]; then sudo chmod a+rw /dev/kvm; fi
       - name: BIOS smoke test
+        id: bios
         run: bash tests/boot-smoke.sh output/Jade-WebOS-v0.2-alpha-amd64.iso bios
       - name: UEFI smoke test
+        if: success() || steps.bios.conclusion == 'failure'
         run: bash tests/boot-smoke.sh output/Jade-WebOS-v0.2-alpha-amd64.iso uefi
       - name: Upload tested ISO
         uses: actions/upload-artifact@v4

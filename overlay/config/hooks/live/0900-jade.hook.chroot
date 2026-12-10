@@ -11,6 +11,12 @@ test -x /usr/lib/user-setup/user-setup-apply
 test -f /etc/calamares/settings.conf
 test -x /usr/bin/firefox-esr
 test -x /usr/bin/pavucontrol
+test -x /usr/bin/gtk-launch
+test -x /usr/bin/calamares-install-debian
+test -x /usr/bin/jgmenu_run
+test -x /usr/bin/tint2
+test -x /usr/local/bin/jade-session-start
+test -x /etc/xdg/openbox/autostart
 test -f /usr/share/xsessions/openbox.desktop
 # Debian's live-config creates the temporary live account at boot.
 # Never create that account in the squashfs copied to installed disks.

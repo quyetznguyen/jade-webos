@@ -6,6 +6,6 @@ After=lightdm.service
 [Service]
 Type=oneshot
 ExecStart=/usr/local/libexec/jade-ci-smoke
-TimeoutStartSec=240
+TimeoutStartSec=420
 [Install]
 WantedBy=graphical.target

@@ -1,0 +1,24 @@
+#!/bin/sh
+# Start the panel before any optional desktop or audio initialization.
+# Keep diagnostic output in the user's home, never write to a physical disk in Live mode.
+mkdir -p "$HOME/.cache"
+exec >>"$HOME/.cache/jade-session.log" 2>&1
+echo "Jade session startup: $(date)"
+# The system and user Openbox startup paths may both invoke this script.
+# A session-local lock prevents duplicate panel/tray processes.
+exec 9>"${XDG_RUNTIME_DIR:-$HOME/.cache}/jade-session.lock"
+flock -n 9 || exit 0
+pgrep -u "$(id -u)" -x tint2 >/dev/null || tint2 -c "$HOME/.config/tint2/tint2rc" &
+# Do not wait on the audio stack before displaying the desktop.
+systemctl --user start --no-block pipewire.socket pipewire-pulse.socket wireplumber.service || echo "Audio startup request failed"
+xdg-user-dirs-update || true
+desktop=$(xdg-user-dir DESKTOP 2>/dev/null || true)
+[ -n "$desktop" ] && [ "$desktop" != "$HOME" ] || desktop="$HOME/Desktop"
+mkdir -p "$desktop"
+cp -n /usr/share/applications/jade-web.desktop "$desktop/" || true
+if grep -qw boot=live /proc/cmdline; then
+    cp -n /usr/share/applications/jade-install.desktop "$desktop/" || true
+fi
+pgrep -u "$(id -u)" -x pcmanfm >/dev/null || pcmanfm --desktop --profile=default &
+pgrep -u "$(id -u)" -x nm-applet >/dev/null || nm-applet &
+pgrep -u "$(id -u)" -x lxpolkit >/dev/null || lxpolkit &

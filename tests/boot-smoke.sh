@@ -25,10 +25,10 @@ for i in 1 2 3; do
   sleep 4
 done
 for i in $(seq 1 180); do
-  if grep -q JADE_SMOKE_PASS "$log"; then cat "$log"; exit 0; fi
+  if grep -q JADE_SMOKE_PASS "$log"; then cat "$log"; grep -qx "BOOT_MODE=$mode" "$log"; exit 0; fi
   if grep -q JADE_SMOKE_FAIL "$log"; then cat "$log"; exit 1; fi
-  kill -0 "$pid"
+  if ! kill -0 "$pid" 2>/dev/null; then cat "$log" "test-logs/$mode.qemu.log"; exit 1; fi
   sleep 3
 done
-cat "$log"
+cat "$log" "test-logs/$mode.qemu.log"
 exit 1

@@ -72,7 +72,6 @@ adwaita-icon-theme
 hicolor-icon-theme
 fonts-noto-color-emoji
 jgmenu
-volumeicon-alsa
 x11-utils
 x11-xserver-utils
 xdotool
@@ -86,3 +85,5 @@ grub2-common
 efibootmgr
 cryptsetup-initramfs
 synaptic
+libgtk-3-bin
+python3-xdg
