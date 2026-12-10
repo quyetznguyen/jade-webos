@@ -1,12 +1,13 @@
 #!/bin/sh
-set -eu
+set -eux
 sed -i -E '/^[[:space:]]*(Port|Listen)[[:space:]]/d' /etc/cups/cupsd.conf
 printf '\nListen localhost:631\nListen /run/cups/cups.sock\n' >> /etc/cups/cupsd.conf
 cupsd -t
 systemctl enable cups.socket NetworkManager.service lightdm.service zramswap.service
 systemctl --global enable pipewire.socket pipewire-pulse.socket pipewire.service wireplumber.service
 systemctl enable jade-ci-smoke.service
-test -x /usr/sbin/user-setup-apply
+dpkg-query -W -f='${Status}\n' user-setup | grep -qx 'install ok installed'
+test -x /usr/lib/user-setup/user-setup-apply
 test -f /etc/calamares/settings.conf
 test -x /usr/bin/firefox-esr
 test -x /usr/bin/pavucontrol
