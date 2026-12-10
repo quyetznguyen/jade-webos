@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
 iso=$(realpath "$1")
 mode=$2
 mkdir -p test-logs
@@ -25,8 +26,13 @@ for i in 1 2 3; do
   sleep 4
 done
 for i in $(seq 1 180); do
-  if grep -q JADE_SMOKE_PASS "$log"; then cat "$log"; grep -qx "BOOT_MODE=$mode" "$log"; exit 0; fi
-  if grep -q JADE_SMOKE_FAIL "$log"; then cat "$log"; exit 1; fi
+  rc=0
+  bash "$here/check-smoke-log.sh" "$log" "$mode" || rc=$?
+  case "$rc" in
+    0) cat "$log"; echo "Verified $mode smoke test"; exit 0 ;;
+    2) ;; # Guest has not completed the test yet.
+    *) cat "$log"; echo "Smoke log validation failed ($mode, status=$rc)"; exit 1 ;;
+  esac
   if ! kill -0 "$pid" 2>/dev/null; then cat "$log" "test-logs/$mode.qemu.log"; exit 1; fi
   sleep 3
 done

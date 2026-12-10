@@ -19,6 +19,8 @@ jobs:
         run: |
           bash -n build.sh
           bash -n tests/boot-smoke.sh
+          bash -n tests/check-smoke-log.sh
+          bash tests/test-smoke-log.sh
           bash -n overlay/config/includes.chroot/usr/local/libexec/jade-ci-smoke
           sh -n overlay/config/hooks/live/0900-jade.hook.chroot
           for f in overlay/config/includes.chroot/usr/local/bin/*; do sh -n "$f"; done
