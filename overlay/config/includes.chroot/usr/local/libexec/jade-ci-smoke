@@ -55,6 +55,19 @@ test -f /usr/share/applications/calamares-install-debian.desktop
 test -x /usr/bin/calamares-install-debian
 test -x /usr/bin/gtk-launch
 test -f /run/live/medium/live/filesystem.squashfs
+stage=maintenance
+dpkg-query -W -f='${Status}\n' jade-webos-maintenance | grep -qx "install ok installed"
+for tool in mkfs.ntfs ntfsfix mkfs.exfat jade-maintenance; do command -v "$tool"; done
+printf "%s\n" "rQ7!vN8#kP2@zX6" | cracklib-check | grep -q ": OK$"
+test -x /usr/lib/jade-webos/session-config.py
+for i in $(seq 1 30); do
+  if test -f /home/jade/.config/jade-webos/migration-0.3; then break; fi
+  sleep 1
+done
+test -f /home/jade/.config/jade-webos/migration-0.3
+grep -q "show_wm_menu=1" /home/jade/.config/pcmanfm/default/desktop-items-0.conf
+as_jade xdotool key ctrl+alt+t
+as_jade timeout 20 xdotool search --sync --onlyvisible --class xterm
 stage=browser
 as_jade firefox-esr --version
 as_jade mkdir -p /home/jade/.ci-firefox

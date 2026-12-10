@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: Successful tested Alpha 0.2 build run ID
+        description: Successful tested Alpha 0.3 build run ID
         required: true
         type: string
 permissions:
@@ -32,13 +32,13 @@ jobs:
           jq -e '[.jobs[].steps[] | select(.conclusion == "success") | .name] | index("BIOS smoke test") != null and index("UEFI smoke test") != null' jobs.json
           echo "BUILD_SHA=$(jq -r .head_sha run.json)" >> "$GITHUB_ENV"
       - name: Download tested ISO
-        run: gh run download "$RUN_ID" --name Jade-WebOS-alpha-0.2 --dir artifact
+        run: gh run download "$RUN_ID" --name Jade-WebOS-alpha-0.3 --dir artifact
       - name: Publish verified prerelease
         run: |
           set -euo pipefail
           cd artifact
           sha256sum -c SHA256SUMS.txt
-          test "$(stat -c %s Jade-WebOS-v0.2-alpha-amd64.iso)" -lt 2147483648
-          tag="v0.2-alpha-build-$RUN_ID"
+          test "$(stat -c %s Jade-WebOS-v0.3-alpha-amd64.iso)" -lt 2147483648
+          tag="v0.3-alpha-build-$RUN_ID"
           if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
-          gh release create "$tag" Jade-WebOS-v0.2-alpha-amd64.iso SHA256SUMS.txt --target "$BUILD_SHA" --title "Jade WebOS Alpha 0.2 - Build $RUN_ID" --notes "BIOS and UEFI Live VM smoke tests passed. Physical hardware, complete disk installation, printing and real audio playback still require manual acceptance. Back up data and test on a spare disk before deployment. Firefox ESR is updated through Debian APT." --prerelease
+          gh release create "$tag" Jade-WebOS-v0.3-alpha-amd64.iso jade-webos-maintenance_0.3_all.deb SHA256SUMS.txt --target "$BUILD_SHA" --title "Jade WebOS Alpha 0.3 - Build $RUN_ID" --notes "BIOS and UEFI Live VM smoke tests passed. Physical hardware, complete disk installation, printing and real audio playback still require manual acceptance. Back up data and test on a spare disk before deployment. Includes a local .deb upgrade for Alpha 0.2; verify SHA256SUMS before installing. Firefox ESR and system security updates use Debian APT. No automatic partition repair." --prerelease

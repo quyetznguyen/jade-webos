@@ -1,0 +1,44 @@
+#!/bin/sh
+set -eu
+usage() {
+    echo "Usage: jade-maintenance status | update | repair"
+    echo "status: read-only diagnostics; update/repair: sudo required on installed Jade WebOS"
+}
+case "${1:-status}" in
+    status)
+        echo "=== Jade WebOS maintenance ==="
+        dpkg-query -W jade-webos-maintenance || true
+        findmnt / || true
+        df -h / || true
+        free -h || true
+        swapon --show || true
+        lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS || true
+        systemctl --failed --no-pager || true
+        dpkg --audit || true
+        systemd-analyze || true
+        ;;
+    update|repair)
+        [ "$(id -u)" = 0 ] || { echo "Run: sudo jade-maintenance $1" >&2; exit 1; }
+        if grep -qw boot=live /proc/cmdline || [ "$(findmnt -n -o FSTYPE /)" = overlay ]; then
+            echo "Refusing maintenance in a Live session." >&2; exit 1
+        fi
+        . /etc/os-release
+        [ "${ID:-}:${VERSION_CODENAME:-}" = debian:trixie ] || { echo "Expected Debian 13 (trixie)." >&2; exit 1; }
+        if [ "$1" = repair ]; then
+            # Do not force-remove packages, modify partitions or bypass APT trust.
+            dpkg --configure -a || echo "Initial dpkg configure failed; attempting dependency repair." >&2
+            apt-get update
+            apt-get --no-remove -f install
+            dpkg --configure -a
+            update-cracklib
+            apt-get check
+            dpkg --audit
+            echo "Package repair finished. No filesystem repair was attempted."
+        else
+            apt-get update
+            apt-get --no-remove upgrade
+            apt-get check
+        fi
+        ;;
+    *) usage; exit 2 ;;
+esac

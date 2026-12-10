@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Jade maintenance status
+Exec=xterm -hold -e jade-maintenance status
+Icon=system-software-update
+Terminal=false
+Categories=System;
