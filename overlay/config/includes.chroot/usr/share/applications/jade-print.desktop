@@ -2,6 +2,6 @@
 Type=Application
 Name=Printers
 Exec=system-config-printer
-Icon=printer
+Icon=/usr/share/jade-webos/icons/print.svg
 Terminal=false
 Categories=System;

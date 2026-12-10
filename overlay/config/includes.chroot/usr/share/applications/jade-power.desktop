@@ -2,6 +2,6 @@
 Type=Application
 Name=Power
 Exec=jade-power
-Icon=system-shutdown
+Icon=/usr/share/jade-webos/icons/power.svg
 Terminal=false
 Categories=System;

@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['build.sh', 'overlay/**', 'packaging/**', 'tests/**', '.github/workflows/build.yml']
+    paths: ['build.sh', 'overlay/**', 'tests/**', '.github/workflows/build.yml']
 permissions:
   contents: read
 concurrency:
@@ -18,13 +18,8 @@ jobs:
       - name: Static checks
         run: |
           bash -n build.sh
-          bash -n packaging/build-deb.sh
-          sh -n packaging/DEBIAN/postinst
-          sh -n packaging/root/usr/bin/jade-maintenance
-          python3 -m py_compile packaging/root/usr/lib/jade-webos/session-config.py
-          bash packaging/build-deb.sh /tmp/jade-package
-          dpkg-deb -I /tmp/jade-package/jade-webos-maintenance_0.3_all.deb
-          dpkg-deb -c /tmp/jade-package/jade-webos-maintenance_0.3_all.deb
+          python3 -m py_compile overlay/config/includes.chroot/usr/local/libexec/jade-build-desktop.py
+          bash -n overlay/config/includes.chroot/usr/local/libexec/jade-ci-storage
           bash -n tests/boot-smoke.sh
           bash -n tests/check-smoke-log.sh
           bash tests/test-smoke-log.sh
@@ -58,7 +53,6 @@ jobs:
           path: |
             output/Jade-WebOS-v0.3-alpha-amd64.iso
             output/SHA256SUMS.txt
-            output/jade-webos-maintenance_0.3_all.deb
           if-no-files-found: error
           compression-level: 0
           retention-days: 7

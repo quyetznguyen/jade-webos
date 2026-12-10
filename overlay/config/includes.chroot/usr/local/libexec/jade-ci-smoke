@@ -56,18 +56,36 @@ test -x /usr/bin/calamares-install-debian
 test -x /usr/bin/gtk-launch
 test -f /run/live/medium/live/filesystem.squashfs
 stage=maintenance
-dpkg-query -W -f='${Status}\n' jade-webos-maintenance | grep -qx "install ok installed"
 for tool in mkfs.ntfs ntfsfix mkfs.exfat jade-maintenance; do command -v "$tool"; done
-printf "%s\n" "rQ7!vN8#kP2@zX6" | cracklib-check | grep -q ": OK$"
-test -x /usr/lib/jade-webos/session-config.py
-for i in $(seq 1 30); do
-  if test -f /home/jade/.config/jade-webos/migration-0.3; then break; fi
-  sleep 1
+printf '%s\n' 'rQ7!vN8#kP2@zX6' | cracklib-check | grep -q ': OK
+as_jade firefox-esr --version
+as_jade mkdir -p /home/jade/.ci-firefox
+as_jade timeout 60 firefox-esr --headless --no-remote --profile /home/jade/.ci-firefox --screenshot /home/jade/ci-browser.png about:blank
+test -s /home/jade/ci-browser.png
+stage=updates
+apt-cache policy firefox-esr
+test -x /usr/sbin/synaptic
+echo JADE_SMOKE_PASS
+
+grep -q 'show_wm_menu=1' /home/jade/.config/pcmanfm/default/desktop-items-0.conf
+stage=desktop-shortcut
+# Wait for desktop and send the real key combination; repeat if early X focus is not ready.
+for i in $(seq 1 20); do
+    as_jade xdotool key --clearmodifiers ctrl+alt+t
+    sleep 2
+    if as_jade xdotool search --onlyvisible --class xterm >/dev/null 2>&1; then break; fi
 done
-test -f /home/jade/.config/jade-webos/migration-0.3
-grep -q "show_wm_menu=1" /home/jade/.config/pcmanfm/default/desktop-items-0.conf
-as_jade xdotool key ctrl+alt+t
-as_jade timeout 20 xdotool search --sync --onlyvisible --class xterm
+as_jade xdotool search --onlyvisible --class xterm
+# Verify the file manager shortcut too.
+for i in $(seq 1 15); do
+    as_jade xdotool key --clearmodifiers super+e
+    sleep 2
+    if as_jade xdotool search --onlyvisible --class pcmanfm | while read -r id; do as_jade xdotool getwindowname "$id"; done | grep -qiE 'jade|home'; then break; fi
+done
+# PCManFM desktop also has a window; require a normal file manager window.
+as_jade xdotool search --onlyvisible --class pcmanfm | while read -r id; do as_jade xdotool getwindowname "$id"; done | grep -iE 'jade|home'
+stage=storage
+/usr/local/libexec/jade-ci-storage
 stage=browser
 as_jade firefox-esr --version
 as_jade mkdir -p /home/jade/.ci-firefox

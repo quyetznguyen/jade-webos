@@ -13,6 +13,7 @@ panel_layer = top
 strut_policy = follow_size
 launcher_background_id = 1
 launcher_icon_size = 24
+launcher_icon_theme = Adwaita
 launcher_padding = 4 2 5
 launcher_item_app = /usr/share/applications/jade-menu.desktop
 launcher_item_app = /usr/share/applications/jade-web.desktop

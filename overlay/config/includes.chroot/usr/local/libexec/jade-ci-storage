@@ -1,0 +1,35 @@
+#!/bin/bash
+# Invoked only by the VM smoke test; temporary disk images in RAM, no real disk access.
+set -euo pipefail
+work=$(mktemp -d /dev/shm/jade-storage.XXXXXX)
+loop=
+cleanup() {
+    if mountpoint -q "$work/mnt"; then umount "$work/mnt" || return; fi
+    if [[ -n "$loop" ]]; then losetup -d "$loop" || return; fi
+    rm -rf "$work"
+}
+trap cleanup EXIT
+mkdir "$work/mnt"
+for fs in ntfs exfat; do
+    truncate -s 64M "$work/disk.img"
+    loop=$(losetup --find --show "$work/disk.img")
+    if [[ $fs == ntfs ]]; then
+        mkfs.ntfs -F -Q -L JADE_TEST "$loop"
+        driver=ntfs-3g
+    else
+        mkfs.exfat -n JADE_TEST "$loop"
+        driver=exfat
+    fi
+    mount -t "$driver" -o uid=1000,gid=1000 "$loop" "$work/mnt"
+    chmod 755 "$work"
+    runuser -u jade -- sh -c 'printf "jade storage test\n" > "$1/probe.txt"' sh "$work/mnt"
+    sync -f "$work/mnt/probe.txt"
+    umount "$work/mnt"
+    mount -t "$driver" -o ro "$loop" "$work/mnt"
+    grep -qx "jade storage test" "$work/mnt/probe.txt"
+    umount "$work/mnt"
+    losetup -d "$loop"
+    loop=
+    rm "$work/disk.img"
+    echo "STORAGE_PASS=$fs"
+done

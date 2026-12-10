@@ -1,9 +1,0 @@
-Package: jade-webos-maintenance
-Version: 0.3
-Architecture: all
-Maintainer: Jade WebOS maintainers
-Section: admin
-Priority: optional
-Depends: cracklib-runtime, wamerican, libpwquality-tools, ntfs-3g, exfatprogs, gvfs-backends, console-setup, zstd, unattended-upgrades, openbox, pcmanfm, tint2, xterm, python3, udisks2, sudo
-Description: Jade WebOS maintenance and desktop integration
- Local update and diagnostics commands, storage compatibility and desktop shortcuts.

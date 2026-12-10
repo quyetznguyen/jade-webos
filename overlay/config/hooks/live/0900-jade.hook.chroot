@@ -20,3 +20,15 @@ test -x /etc/xdg/openbox/autostart
 test -f /usr/share/xsessions/openbox.desktop
 # Debian's live-config creates the temporary live account at boot.
 # Never create that account in the squashfs copied to installed disks.
+
+# All users receive the final desktop defaults before login, without runtime migration.
+python3 /usr/local/libexec/jade-build-desktop.py
+rm /usr/local/libexec/jade-build-desktop.py
+/usr/sbin/update-cracklib
+printf '%s\n' 'rQ7!vN8#kP2@zX6' | cracklib-check | grep -q ': OK$'
+for tool in mkfs.ntfs ntfsfix mkfs.exfat jade-maintenance; do command -v "$tool"; done
+# Jade provides its own Live-only installer launcher. Mask the redundant upstream autostart.
+if test -f /etc/xdg/autostart/calamares-desktop-icon.desktop; then
+    mkdir -p /etc/skel/.config/autostart
+    printf '[Desktop Entry]\nType=Application\nName=Redundant installer icon\nHidden=true\n' > /etc/skel/.config/autostart/calamares-desktop-icon.desktop
+fi

@@ -6,9 +6,9 @@ Manual gates (not implied by CI):
 - LAN/DHCP, Firefox 1080p, dropped frames, TLS, audio output and volume, HDMI/analog, USB/IPP printing to paper, PDF.
 - Shutdown/restart, idle and video RAM/CPU. Record results, no claims for untested hardware.
 
-## Alpha 0.3 maintenance acceptance (manual)
-- Upgrade an installed Alpha 0.2 via .deb; preserve accounts and DATA, reboot, verify version and desktop backups.
-- Verify right-click menu, Ctrl+Alt+T, Win+E, panel launchers, and persistence after logout.
-- Test clean NTFS and exFAT removable media: copy/read/write, eject, reboot; verify checksums. Dirty NTFS must not be force-mounted or repaired automatically.
-- Complete a fresh BIOS and UEFI disk installation with a strong password, not only Live boot.
-- Check signed Debian APT sources, package repair, security timers, no automatic reboot. Test real video/audio/printing.
+## Alpha 0.3 physical acceptance
+- Complete BIOS/MBR and UEFI/GPT installs, password validation and boot without USB.
+- Verify the actual right-click menu and both keyboard shortcuts, plus panel icons.
+- Preserve an existing DATA partition and test clean NTFS/exFAT USB read/write; do not force dirty volumes.
+- Check security timers, maintenance status and package repair on an installed machine.
+- Measure idle RAM, boot time, and test real audio, web video and printing.

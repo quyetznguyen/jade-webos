@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=Volume and audio devices
+Name=Sound / output device
 Exec=pavucontrol
-Icon=multimedia-volume-control
+Icon=/usr/share/jade-webos/icons/sound.svg
 Terminal=false
 Categories=System;

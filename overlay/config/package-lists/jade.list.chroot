@@ -87,3 +87,11 @@ cryptsetup-initramfs
 synaptic
 libgtk-3-bin
 python3-xdg
+cracklib-runtime
+wamerican
+libpwquality-tools
+ntfs-3g
+exfatprogs
+gvfs-backends
+console-setup
+zstd

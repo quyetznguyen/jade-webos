@@ -37,8 +37,9 @@ jobs:
         run: |
           set -euo pipefail
           cd artifact
+          test "$(wc -l < SHA256SUMS.txt)" -eq 1
           sha256sum -c SHA256SUMS.txt
           test "$(stat -c %s Jade-WebOS-v0.3-alpha-amd64.iso)" -lt 2147483648
           tag="v0.3-alpha-build-$RUN_ID"
           if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
-          gh release create "$tag" Jade-WebOS-v0.3-alpha-amd64.iso jade-webos-maintenance_0.3_all.deb SHA256SUMS.txt --target "$BUILD_SHA" --title "Jade WebOS Alpha 0.3 - Build $RUN_ID" --notes "BIOS and UEFI Live VM smoke tests passed. Physical hardware, complete disk installation, printing and real audio playback still require manual acceptance. Back up data and test on a spare disk before deployment. Includes a local .deb upgrade for Alpha 0.2; verify SHA256SUMS before installing. Firefox ESR and system security updates use Debian APT. No automatic partition repair." --prerelease
+          gh release create "$tag" Jade-WebOS-v0.3-alpha-amd64.iso SHA256SUMS.txt --target "$BUILD_SHA" --title "Jade WebOS Alpha 0.3 - Build $RUN_ID" --notes "BIOS and UEFI Live VM smoke tests passed, including storage image round-trip and desktop shortcuts. Physical hardware, complete disk installation, printing and real audio playback still require manual acceptance. Back up data and test on a spare disk before deployment. Firefox ESR and security updates use Debian APT. Includes local maintenance commands; no separate upgrade package." --prerelease

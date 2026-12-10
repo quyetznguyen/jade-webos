@@ -1,5 +1,5 @@
 #!/bin/sh
-# Apply small per-user configuration migrations before launching the panel or desktop.
+# Start the panel before any optional desktop or audio initialization.
 # Keep diagnostic output in the user's home, never write to a physical disk in Live mode.
 mkdir -p "$HOME/.cache"
 exec >>"$HOME/.cache/jade-session.log" 2>&1
@@ -8,10 +8,6 @@ echo "Jade session startup: $(date)"
 # A session-local lock prevents duplicate panel/tray processes.
 exec 9>"${XDG_RUNTIME_DIR:-$HOME/.cache}/jade-session.lock"
 flock -n 9 || exit 0
-if [ -x /usr/lib/jade-webos/session-config.py ]; then
-    /usr/lib/jade-webos/session-config.py || echo "Jade session config migration failed"
-    openbox --reconfigure || true
-fi
 pgrep -u "$(id -u)" -x tint2 >/dev/null || tint2 -c "$HOME/.config/tint2/tint2rc" &
 # Do not wait on the audio stack before displaying the desktop.
 systemctl --user start --no-block pipewire.socket pipewire-pulse.socket wireplumber.service || echo "Audio startup request failed"
@@ -19,9 +15,11 @@ xdg-user-dirs-update || true
 desktop=$(xdg-user-dir DESKTOP 2>/dev/null || true)
 [ -n "$desktop" ] && [ "$desktop" != "$HOME" ] || desktop="$HOME/Desktop"
 mkdir -p "$desktop"
-cp -n /usr/share/applications/jade-web.desktop "$desktop/" || true
+for app in jade-web jade-files jade-terminal; do
+    [ -e "$desktop/$app.desktop" ] || cp "/usr/share/applications/$app.desktop" "$desktop/" || true
+done
 if grep -qw boot=live /proc/cmdline; then
-    cp -n /usr/share/applications/jade-install.desktop "$desktop/" || true
+    [ -e "$desktop/jade-install.desktop" ] || cp /usr/share/applications/jade-install.desktop "$desktop/" || true
 fi
 pgrep -u "$(id -u)" -x pcmanfm >/dev/null || pcmanfm --desktop --profile=default &
 pgrep -u "$(id -u)" -x nm-applet >/dev/null || nm-applet &
